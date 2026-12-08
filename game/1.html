@@ -24,6 +24,25 @@
   .tb.on{transform:scale(.9);filter:brightness(1.25);}
   .tb.small{position:absolute;right:max(12px, env(safe-area-inset-right));top:12px;width:44px;height:44px;font-size:18px;background:rgba(255,255,255,.6);}
   #rotate{display:none;}
+  /* 처음 열 때 나오는 튜토리얼 */
+  #tut{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:16px;text-align:center;color:#fff;background:rgba(10,14,8,.96);pointer-events:auto;overflow:auto;}
+  #tut .ico{font-size:44px;}
+  #tut h2{margin:0;font-size:clamp(18px, 5vmin, 26px);color:#ffd23f;}
+  #tut p{margin:0;font-size:15px;}
+  #tut p b{color:#ffd23f;}
+  #tut .phone{display:flex;align-items:center;gap:8px;width:min(320px, 86vw);aspect-ratio:2/1;padding:8px;box-sizing:border-box;
+    border:4px solid #fff;border-radius:18px;background:#2b3a1c;}
+  #tut .pl,#tut .pr{display:flex;flex-direction:column;gap:6px;}
+  #tut .pl span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:900;color:#14173a;background:#ffd23f;}
+  #tut .pl span+span{background:#fff;}
+  #tut .pr span{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;
+    border:3px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);}
+  #tut .pm{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#5d7a34;font-size:13px;}
+  #tut button{font:inherit;font-size:17px;font-weight:900;padding:10px 28px;border:0;border-radius:12px;background:#ffd23f;color:#14173a;}
+  #touch.tutDone #tut{display:none;}
+  @media (max-height:420px){ #tut{gap:8px;} #tut .ico{display:none;} #tut .phone{width:250px;} }
   @media (orientation:portrait){
     #rotate{display:flex;position:absolute;inset:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:18px;
       padding:24px;text-align:center;color:#fff;font-size:20px;font-weight:700;line-height:1.5;background:rgba(10,14,8,.94);pointer-events:auto;}
@@ -265,8 +284,13 @@ if (TOUCH) {
   ui.innerHTML = '<div id="stick"><div id="knob"></div></div>'
     + '<div id="tbtns"><div class="tb" id="tbSkill">둔갑</div><div class="tb" id="tbSneak">살금</div></div>'
     + '<div class="tb small" id="tbPause">⏸</div>'
-    + '<div id="rotate"><b>📱↻</b>휴대폰을 가로로 돌려주세요<br>화면이 훨씬 커져요!<button id="skipRotate">그냥 세로로 할래요</button></div>';
+    + '<div id="rotate"><b>📱↻</b>휴대폰을 가로로 돌려주세요<br>화면이 훨씬 커져요!<button id="skipRotate">그냥 세로로 할래요</button></div>'
+    + '<div id="tut"><b class="ico">📱↻</b><h2>휴대폰을 가로로 돌려서 플레이해 주세요!</h2>'
+    + '<div class="phone"><div class="pl"><span>둔갑</span><span>살금</span></div><div class="pm">🐕 게임 화면</div><div class="pr"><span>🕹️</span></div></div>'
+    + '<p>왼쪽 <b>둔갑</b>·<b>살금</b> 버튼 / 오른쪽 <b>조이스틱</b>으로 이동</p>'
+    + '<button id="tutOk">알겠어요!</button></div>';
   document.body.appendChild(ui);
+  document.getElementById('tutOk').addEventListener('click', () => ui.classList.add('tutDone'));
   document.getElementById('skipRotate').addEventListener('click', () => ui.classList.add('skipRotate'));
   const stick = document.getElementById('stick'), knob = document.getElementById('knob');
   const DIRS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
