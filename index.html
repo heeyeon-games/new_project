@@ -4,34 +4,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>게임 모음</title>
+    <title>플래시 게임 made by 희연</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="플래시 게임">
+    <meta name="theme-color" content="#1b2fa0">
     <style>
-        html, body { margin: 0; }
-        body { min-height: 100vh; min-height: 100dvh; }
+        html,
         body {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
-            background: #1b2fa0; color: #fff;
-            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
-            padding: 24px; box-sizing: border-box;
+            margin: 0;
         }
-        h1 { margin: 0; font-size: clamp(28px, 6vw, 48px); color: #ffd23f; text-align: center; }
-        .games { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; width: 100%; max-width: 720px; }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            background: #1b2fa0;
+            color: #fff;
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(28px, 6vw, 48px);
+            color: #ffd23f;
+            text-align: center;
+        }
+
+        h1 small {
+            display: block;
+            margin-top: 6px;
+            font-size: 16px;
+            font-weight: 400;
+            color: #dfe4ff;
+        }
+
+        .games {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 720px;
+        }
+
         .games a {
-            flex: 1 1 260px; display: block; text-align: center; text-decoration: none;
-            padding: 36px 24px; border-radius: 20px;
-            font-size: clamp(22px, 4vw, 30px); font-weight: 900;
-            background: #fff; color: #14173a;
+            flex: 1 1 260px;
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 36px 24px;
+            border-radius: 20px;
+            font-size: clamp(22px, 4vw, 30px);
+            font-weight: 900;
+            background: #fff;
+            color: #14173a;
             box-shadow: 0 8px 0 #0d175a;
             transition: transform .1s, box-shadow .1s;
         }
-        .games a span { display: block; margin-top: 8px; font-size: 15px; font-weight: 400; color: #5b6185; }
-        .games a:hover { transform: translateY(-3px); box-shadow: 0 11px 0 #0d175a; }
-        .games a:active { transform: translateY(6px); box-shadow: 0 2px 0 #0d175a; }
+
+        .games a span {
+            display: block;
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 400;
+            color: #5b6185;
+        }
+
+        .games a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0 #0d175a;
+        }
+
+        .games a:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0d175a;
+        }
     </style>
 </head>
 
 <body>
-    <h1>게임을 골라주세요</h1>
+    <h1>플래시 게임<small>made by 희연</small></h1>
     <div class="games">
         <a href="play.html?g=1">🐕 닭 쫓던 개<span>닭을 잡고 울타리로 탈출!</span></a>
         <a href="play.html?g=2">📺 가족 오락관<span>세대공감 유행어 퀴즈</span></a>
