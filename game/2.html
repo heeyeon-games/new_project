@@ -293,16 +293,18 @@
             color: var(--ink);
             font: 400 24px "Black Han Sans";
             min-height: 64px;
-            /* 입체 버튼: 아래 두꺼운 그림자가 버튼의 옆면 역할 */
-            box-shadow: 0 6px 0 #c99a00, 0 10px 16px rgba(0, 0, 0, .18);
+            /* 입체 버튼: 아래 두꺼운 그림자가 버튼의 옆면 역할. 기본은 떠 있는 상태 */
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #c99a00, 0 16px 22px rgba(0, 0, 0, .22);
+            filter: brightness(1.05);
             transition: transform .12s ease, box-shadow .12s ease, filter .12s ease
         }
 
-        /* 마우스를 올리면 살짝 떠오름 */
+        /* 마우스를 올리면 살짝 내려앉음 */
         .go:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 9px 0 #c99a00, 0 16px 22px rgba(0, 0, 0, .22);
-            filter: brightness(1.05)
+            transform: translateY(0);
+            box-shadow: 0 6px 0 #c99a00, 0 10px 16px rgba(0, 0, 0, .18);
+            filter: none
         }
 
         /* 누르면 옆면이 사라지며 쑥 눌림 */
