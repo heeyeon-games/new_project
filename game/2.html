@@ -17,6 +17,7 @@
    PICTURE: 전구가 깜빡이는 문제판 자체가 화면의 주인공
    COLOUR and TYPE: 무대 로열블루 + 전구 노랑 + 땡 빨강 / Black Han Sans + Noto Sans KR
    LAYOUT: 상단 점수판, 가운데 큰 문제판, 그 아래 버튼. 600px 아래에서는 한 줄로 쌓기 */
+        /* 글자 크기: 10·12·14·16·20·24·32·40·48·64px 단계만 사용 (본문 16, 보조 14, 모바일 최소 10) */
         :root {
             color-scheme: light dark;
             --bg: light-dark(#1b2fa0, #0d175a);
@@ -46,9 +47,19 @@
             margin: 0;
             background: var(--bg);
             color: #fff;
-            font: 17px/1.55 "Noto Sans KR", system-ui, sans-serif;
+            font: 16px/1.55 "Noto Sans KR", system-ui, sans-serif;
             overflow-x: clip;
-            min-height: 100vh
+            min-height: 100vh;
+            min-height: 100dvh;
+            /* 화면 가운데 정렬 (내용이 화면보다 길면 위에서부터 스크롤) */
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        body>.top,
+        body>.wrap {
+            width: 100%
         }
 
         h1,
@@ -114,7 +125,7 @@
         }
 
         .logo {
-            font-size: clamp(28px, 5vw, 40px);
+            font-size: clamp(24px, 5vw, 40px);
             color: var(--gold);
             text-shadow: 3px 3px 0 var(--deep)
         }
@@ -183,7 +194,7 @@
         }
 
         .sec h2 {
-            font-size: 22px;
+            font-size: 24px;
             margin-bottom: 12px;
             color: var(--ink)
         }
@@ -191,7 +202,7 @@
         .sec p.note {
             margin: -6px 0 12px;
             color: var(--soft);
-            font-size: 15px
+            font-size: 14px
         }
 
         .opts {
@@ -211,12 +222,12 @@
 
         .opt b {
             display: block;
-            font-size: 19px
+            font-size: 20px
         }
 
         .opt span {
             font-weight: 400;
-            font-size: 15px;
+            font-size: 14px;
             color: var(--soft)
         }
 
@@ -262,7 +273,7 @@
             display: block;
             width: 100%;
             margin-top: 6px;
-            font-size: 17px;
+            font-size: 16px;
             padding: 10px 12px;
             border: 2px solid #cfd5f3;
             border-radius: 12px;
@@ -275,7 +286,7 @@
             width: 100%;
             background: var(--gold);
             color: var(--ink);
-            font: 400 26px "Black Han Sans";
+            font: 400 24px "Black Han Sans";
             min-height: 64px;
             box-shadow: 0 5px 0 #c99a00
         }
@@ -366,7 +377,7 @@
 
             .tm .nm {
                 font-weight: 700;
-                font-size: 15px;
+                font-size: 14px;
                 color: #dfe4ff;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -374,7 +385,7 @@
             }
 
             .tm .pt {
-                font: 400 clamp(30px, 6vw, 44px)/1 "Black Han Sans";
+                font: 400 clamp(32px, 6vw, 48px)/1 "Black Han Sans";
                 color: var(--gold)
             }
 
@@ -387,7 +398,7 @@
                 text-align: center;
                 font-weight: 700;
                 color: #dfe4ff;
-                font-size: 15px;
+                font-size: 14px;
                 white-space: nowrap
             }
 
@@ -409,7 +420,7 @@
             }
 
             .solo b {
-                font: 400 26px "Black Han Sans";
+                font: 400 24px "Black Han Sans";
                 color: var(--gold)
             }
 
@@ -441,7 +452,7 @@
             }
 
             .q {
-                font-size: clamp(22px, 3.6vw, 32px);
+                font-size: clamp(20px, 3.6vw, 32px);
                 font-weight: 900;
                 line-height: 1.4;
                 margin: 0 0 14px;
@@ -449,7 +460,7 @@
             }
 
             .hint {
-                font: 400 clamp(26px, 5vw, 40px) "Black Han Sans";
+                font: 400 clamp(24px, 5vw, 40px) "Black Han Sans";
                 letter-spacing: .12em;
                 color: var(--bg);
                 margin: 0 0 14px
@@ -475,7 +486,7 @@
             .btn-main {
                 background: var(--bg);
                 color: #fff;
-                font-size: 18px;
+                font-size: 16px;
                 min-width: 96px
             }
 
@@ -493,14 +504,14 @@
             .btn-ok {
                 background: var(--green);
                 color: #06321f;
-                font-size: 18px;
+                font-size: 16px;
                 flex: 1
             }
 
             .btn-no {
                 background: var(--red);
                 color: #fff;
-                font-size: 18px;
+                font-size: 16px;
                 flex: 1
             }
 
@@ -525,13 +536,13 @@
             }
 
             .reveal .a {
-                font: 400 clamp(30px, 6vw, 46px)/1.15 "Black Han Sans";
+                font: 400 clamp(32px, 6vw, 48px)/1.15 "Black Han Sans";
                 color: var(--bg);
                 margin: 2px 0 8px
             }
 
             .verdict {
-                font: 400 clamp(44px, 9vw, 76px)/1 "Black Han Sans";
+                font: 400 clamp(48px, 9vw, 64px)/1 "Black Han Sans";
                 margin: 0 0 6px
             }
 
@@ -545,7 +556,7 @@
 
             .mc {
                 font-weight: 700;
-                font-size: 18px;
+                font-size: 16px;
                 margin: 0 0 12px
             }
 
@@ -566,7 +577,7 @@
 
             .typed {
                 color: var(--soft);
-                font-size: 15px;
+                font-size: 14px;
                 margin: 0 0 10px
             }
 
