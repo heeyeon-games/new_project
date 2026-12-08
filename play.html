@@ -22,11 +22,6 @@
             font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
             font-size: 16px;
         }
-        header {
-            flex: none; display: flex; align-items: center;
-            padding: 10px 16px; background: #1b2fa0;
-            border-bottom: 4px solid #ffd23f;
-        }
         .btn {
             display: inline-flex; align-items: center; gap: 6px;
             padding: 8px 16px; border: 0; border-radius: 10px; cursor: pointer;
@@ -42,26 +37,20 @@
         }
         iframe { width: 100%; height: 100%; border: 0; display: block; }
         .missing { margin: auto; text-align: center; font-size: 20px; }
+        /* 헤더 없이 왼쪽 위에 떠 있는 메인 버튼 (게임 화면 위에 고정) */
         .mini {
-            display: none; position: absolute; z-index: 5; top: 10px; left: 10px;
-            padding: 6px 12px; opacity: .9; box-shadow: 0 2px 0 #070d3a;
+            position: absolute; z-index: 5; top: 28px; left: 28px;
+            padding: 6px 12px; opacity: .92; box-shadow: 0 2px 0 #070d3a;
         }
         /* 작은 화면: 게임 테두리 없이 화면 가득 */
         @media (max-width: 600px), (max-height: 500px) {
-            header { padding: 6px 8px; border-bottom-width: 2px; }
             main { padding: 0; }
             .frame { border: 0; border-radius: 0; box-shadow: none; }
-        }
-        /* 휴대폰: 위쪽 바를 없애고 왼쪽 위에 작은 ← 메인 버튼만 띄움 */
-        @media (max-width: 600px), (max-height: 600px) {
-            body.touch header { display: none; }
-            body.touch .mini { display: inline-flex; }
+            .mini { top: 10px; left: 10px; }
         }
         /* 닭 쫓던 개를 휴대폰 세로로 열었을 때: 게임 화면을 90도 돌려서 가로 모양으로 보여줌
            → 휴대폰만 옆으로 돌리면 바로 가로 화면으로 플레이 */
         @media (orientation: portrait) {
-            body.touch.g1 header { display: none; }
-            body.touch.g1 .mini { display: inline-flex; }
             body.touch.g1 main {
                 position: fixed; top: 0; left: 0; padding: 0;
                 width: 100vh; height: 100vw;
@@ -70,16 +59,14 @@
                 transform: translateX(100vw) rotate(90deg);
             }
             body.touch.g1 .frame { border: 0; border-radius: 0; box-shadow: none; }
+            body.touch.g1 .mini { top: 10px; left: 10px; }
         }
     </style>
 </head>
 
 <body>
-    <header>
-        <a class="btn" href="index.html"><i data-lucide="arrow-left"></i>메인으로</a>
-    </header>
     <main>
-        <a class="btn mini" href="index.html"><i data-lucide="arrow-left"></i>메인</a>
+        <a class="btn mini" href="index.html"><i data-lucide="arrow-left"></i>메인으로</a>
         <div class="frame" id="frame"></div>
     </main>
     <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>

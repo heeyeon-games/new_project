@@ -144,11 +144,9 @@
             border: 2px solid #ffffff55
         }
 
-        /* 게임 모음 페이지 안에서 휴대폰으로 볼 때: 왼쪽 위 ← 메인 버튼 자리 비워두기 */
-        @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 600px) {
-            .embedded .top {
-                padding-top: 58px
-            }
+        /* 게임 모음 페이지 안에서 열렸을 때: 왼쪽 위에 떠 있는 ← 메인으로 버튼 자리 비워두기 */
+        .embedded .top {
+            padding-top: 64px
         }
     </style>
     <script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
