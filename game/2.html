@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>세대공감 가족 오락관</title>
+    <meta name="claude:search"
+        content="부모 세대와 1020 세대가 함께 하는 유행어·신조어 퀴즈 게임. 요즘 신조어와 90년대~2020년대 유행어·밈 문제가 번갈아 나오고, 답을 입력하거나 말로 한 뒤 정답을 확인한다. 한 문제씩 하는 개인전과 팀별 점수 대결, 출제 연대 선택을 지원한다. TV 가족 오락 프로그램 무대처럼 전구 테두리가 있는 파란 무대 디자인.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* VOICE: 주말 저녁 TV 가족 오락관 — 신나고 큼직하게, 부모님도 읽기 쉽게
+   IDEA: 방송국 퀴즈 무대의 전광판(전구 테두리 문제판 + 점수판)
+   PICTURE: 전구가 깜빡이는 문제판 자체가 화면의 주인공
+   COLOUR and TYPE: 무대 로열블루 + 전구 노랑 + 땡 빨강 / Black Han Sans + Noto Sans KR
+   LAYOUT: 상단 점수판, 가운데 큰 문제판, 그 아래 버튼. 600px 아래에서는 한 줄로 쌓기 */
+        :root {
+            color-scheme: light dark;
+            --bg: light-dark(#1b2fa0, #0d175a);
+            --deep: light-dark(#122077, #070d3a);
+            --gold: #ffd23f;
+            --red: #ff4d3d;
+            --green: #2fd08a;
+            --card: #fff;
+            --ink: #14173a;
+            --soft: #5b6185
+        }
+
+        :root[data-theme=light] {
+            color-scheme: light
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box;
+            min-width: 0
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #fff;
+            font: 17px/1.55 "Noto Sans KR", system-ui, sans-serif;
+            overflow-x: clip;
+            min-height: 100vh
+        }
+
+        h1,
+        h2,
+        .big {
+            font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+            font-weight: 400;
+            line-height: 1.08;
+            text-wrap: balance;
+            margin: 0
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 14px;
+            min-height: 48px;
+            padding: 10px 18px;
+            font-weight: 700
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <style>
+        .top {
+            padding: 22px max(4vw, 16px) 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto
+        }
+
+        .logo {
+            font-size: clamp(28px, 5vw, 40px);
+            color: var(--gold);
+            text-shadow: 3px 3px 0 var(--deep)
+        }
+
+        .logo small {
+            display: block;
+            font: 700 14px "Noto Sans KR";
+            color: #dfe4ff;
+            text-shadow: none;
+            margin-top: 4px
+        }
+
+        .home {
+            background: transparent;
+            color: #dfe4ff;
+            border: 2px solid #ffffff55
+        }
+    </style>
+    <header class="top">
+        <h1 class="logo">세대공감 가족 오락관<small>요즘 신조어 vs 그 시절 유행어</small></h1>
+        <button class="home hide" id="homeBtn">처음으로</button>
+    </header>
+
+    <style>
+        .wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 8px max(4vw, 16px) 48px
+        }
+
+        .frame {
+            position: relative;
+            padding: 16px;
+            border-radius: 30px;
+            background: var(--deep);
+            background-image: radial-gradient(circle, #ffe88a 0 4px, transparent 5px);
+            background-size: 26px 26px;
+            background-position: 3px 3px;
+            animation: blink 1.2s steps(2) infinite
+        }
+
+        @keyframes blink {
+            50% {
+                background-position: 16px 3px
+            }
+        }
+
+        .board {
+            background: var(--card);
+            color: var(--ink);
+            border-radius: 20px;
+            padding: clamp(20px, 4vw, 40px);
+            box-shadow: 0 8px 0 #0002
+        }
+
+        .sec {
+            margin: 0 0 26px
+        }
+
+        .sec h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: var(--ink)
+        }
+
+        .sec p.note {
+            margin: -6px 0 12px;
+            color: var(--soft);
+            font-size: 15px
+        }
+
+        .opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px
+        }
+
+        .opt {
+            background: #eef1ff;
+            color: var(--ink);
+            text-align: left;
+            padding: 16px 18px;
+            border: 3px solid transparent;
+            border-radius: 16px
+        }
+
+        .opt b {
+            display: block;
+            font-size: 19px
+        }
+
+        .opt span {
+            font-weight: 400;
+            font-size: 15px;
+            color: var(--soft)
+        }
+
+        .opt[aria-pressed=true] {
+            border-color: var(--bg);
+            background: #fff6cf
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .chip {
+            background: #eef1ff;
+            color: var(--ink);
+            border: 3px solid transparent;
+            border-radius: 999px;
+            padding: 8px 18px
+        }
+
+        .chip[aria-pressed=true] {
+            background: var(--bg);
+            color: #fff
+        }
+
+        .teamrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr 160px;
+            gap: 12px
+        }
+
+        label.f {
+            display: block;
+            font-size: 14px;
+            color: var(--soft);
+            font-weight: 700
+        }
+
+        label.f input,
+        label.f select {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            font-size: 17px;
+            padding: 10px 12px;
+            border: 2px solid #cfd5f3;
+            border-radius: 12px;
+            min-height: 48px;
+            background: #fff;
+            color: var(--ink)
+        }
+
+        .go {
+            width: 100%;
+            background: var(--gold);
+            color: var(--ink);
+            font: 400 26px "Black Han Sans";
+            min-height: 64px;
+            box-shadow: 0 5px 0 #c99a00
+        }
+
+        .go:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #c99a00
+        }
+
+        .err {
+            color: var(--red);
+            font-weight: 700;
+            min-height: 1.5em;
+            margin: 8px 0 0
+        }
+
+        @media(max-width:600px) {
+            .teamrow {
+                grid-template-columns: 1fr
+            }
+
+            .frame {
+                padding: 10px;
+                border-radius: 22px
+            }
+        }
+    </style>
+    <main class="wrap">
+        <section id="setup" class="frame">
+            <div class="board">
+                <div class="sec">
+                    <h2>1. 게임 방식</h2>
+                    <div class="opts" id="modeOpts">
+                        <button class="opt" data-mode="solo" aria-pressed="true"><b>한 문제씩</b><span>다 같이 자유롭게. 그만하고 싶을
+                                때까지!</span></button>
+                        <button class="opt" data-mode="team" aria-pressed="false"><b>팀 대결</b><span>두 팀이 번갈아 풀고 점수로 승부.
+                                틀리면 상대 팀 뺏기 찬스!</span></button>
+                    </div>
+                </div>
+                <div class="sec">
+                    <h2>2. 출제 연대</h2>
+                    <p class="note">‘요즘 신조어’와 고른 연대의 유행어가 한 문제씩 번갈아 나와요.</p>
+                    <div class="chips" id="eraChips">
+                        <button class="chip" data-era="n" aria-pressed="true">요즘 신조어</button>
+                        <button class="chip" data-era="90" aria-pressed="true">90년대</button>
+                        <button class="chip" data-era="00" aria-pressed="true">2000년대</button>
+                        <button class="chip" data-era="10" aria-pressed="true">2010년대</button>
+                        <button class="chip" data-era="20" aria-pressed="true">2020년대 초</button>
+                    </div>
+                </div>
+                <div class="sec hide" id="teamSet">
+                    <h2>3. 팀 설정</h2>
+                    <div class="teamrow">
+                        <label class="f">첫 번째 팀<input id="tA" value="엄빠팀" maxlength="10"></label>
+                        <label class="f">두 번째 팀<input id="tB" value="MZ팀" maxlength="10"></label>
+                        <label class="f">팀당 문제 수<select id="per">
+                                <option>5</option>
+                                <option selected>10</option>
+                                <option>15</option>
+                            </select></label>
+                    </div>
+                </div>
+                <button class="go" id="startBtn">게임 시작!</button>
+                <p class="err" id="setErr"></p>
+            </div>
+        </section>
+
+        <style>
+            .score {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                gap: 12px;
+                align-items: stretch;
+                margin-bottom: 16px
+            }
+
+            .tm {
+                background: var(--deep);
+                border-radius: 18px;
+                padding: 12px 16px;
+                border: 3px solid transparent;
+                transition: border-color .2s
+            }
+
+            .tm.on {
+                border-color: var(--gold)
+            }
+
+            .tm .nm {
+                font-weight: 700;
+                font-size: 15px;
+                color: #dfe4ff;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap
+            }
+
+            .tm .pt {
+                font: 400 clamp(30px, 6vw, 44px)/1 "Black Han Sans";
+                color: var(--gold)
+            }
+
+            .tm:last-child {
+                text-align: right
+            }
+
+            .prog {
+                align-self: center;
+                text-align: center;
+                font-weight: 700;
+                color: #dfe4ff;
+                font-size: 15px;
+                white-space: nowrap
+            }
+
+            .prog b {
+                display: block;
+                font: 400 24px "Black Han Sans";
+                color: #fff
+            }
+
+            .solo {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 16px;
+                font-weight: 700;
+                color: #dfe4ff;
+                flex-wrap: wrap
+            }
+
+            .solo b {
+                font: 400 26px "Black Han Sans";
+                color: var(--gold)
+            }
+
+            .tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                align-items: center;
+                margin-bottom: 14px
+            }
+
+            .tag {
+                font-weight: 900;
+                font-size: 14px;
+                padding: 5px 12px;
+                border-radius: 999px;
+                background: #e8ecff;
+                color: var(--bg)
+            }
+
+            .tag.n {
+                background: #ffe3e0;
+                color: #c4291b
+            }
+
+            .tag.turn {
+                background: var(--gold);
+                color: var(--ink)
+            }
+
+            .q {
+                font-size: clamp(22px, 3.6vw, 32px);
+                font-weight: 900;
+                line-height: 1.4;
+                margin: 0 0 14px;
+                word-break: keep-all
+            }
+
+            .hint {
+                font: 400 clamp(26px, 5vw, 40px) "Black Han Sans";
+                letter-spacing: .12em;
+                color: var(--bg);
+                margin: 0 0 14px
+            }
+
+            .ans {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 12px
+            }
+
+            .ans input {
+                flex: 1;
+                font-size: 20px;
+                padding: 12px 16px;
+                border: 3px solid #cfd5f3;
+                border-radius: 14px;
+                min-height: 56px;
+                color: var(--ink);
+                background: #fff
+            }
+
+            .btn-main {
+                background: var(--bg);
+                color: #fff;
+                font-size: 18px;
+                min-width: 96px
+            }
+
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px
+            }
+
+            .btn-sub {
+                background: #eef1ff;
+                color: var(--ink)
+            }
+
+            .btn-ok {
+                background: var(--green);
+                color: #06321f;
+                font-size: 18px;
+                flex: 1
+            }
+
+            .btn-no {
+                background: var(--red);
+                color: #fff;
+                font-size: 18px;
+                flex: 1
+            }
+
+            .stealbox {
+                background: #fff6cf;
+                border-radius: 14px;
+                padding: 12px 16px;
+                margin-bottom: 14px;
+                font-weight: 700
+            }
+
+            .reveal {
+                border-top: 2px dashed #cfd5f3;
+                margin-top: 14px;
+                padding-top: 16px
+            }
+
+            .reveal .lab {
+                font-size: 14px;
+                color: var(--soft);
+                font-weight: 700
+            }
+
+            .reveal .a {
+                font: 400 clamp(30px, 6vw, 46px)/1.15 "Black Han Sans";
+                color: var(--bg);
+                margin: 2px 0 8px
+            }
+
+            .verdict {
+                font: 400 clamp(44px, 9vw, 76px)/1 "Black Han Sans";
+                margin: 0 0 6px
+            }
+
+            .verdict.ok {
+                color: #14a86a
+            }
+
+            .verdict.no {
+                color: var(--red)
+            }
+
+            .mc {
+                font-weight: 700;
+                font-size: 18px;
+                margin: 0 0 12px
+            }
+
+            .exp {
+                background: #f4f6ff;
+                border-radius: 14px;
+                padding: 14px 16px;
+                margin: 0 0 16px;
+                color: #2a2f5c
+            }
+
+            .exp small {
+                display: block;
+                color: var(--soft);
+                font-weight: 700;
+                margin-top: 6px
+            }
+
+            .typed {
+                color: var(--soft);
+                font-size: 15px;
+                margin: 0 0 10px
+            }
+
+            .link {
+                background: none;
+                color: var(--soft);
+                text-decoration: underline;
+                min-height: 44px;
+                padding: 6px 4px;
+                font-weight: 400
+            }
+
+            @media(max-width:600px) {
+                .ans {
+                    flex-direction: column
+                }
+
+                .score {
+                    grid-template-columns: 1fr 1fr
+                }
+
+                .prog {
+                    grid-column: 1/-1;
+                    grid-row: 1
+                }
+            }
+        </style>
+        <section id="game" class="hide">
+            <div id="scoreBar"></div>
+            <div class="frame">
+                <div class="board" id="board"></div>
+            </div>
+        </section>
+
+        <section id="end" class="frame hide">
+            <div class="board" id="endBoard"></div>
+        </section>
+    </main>
+
+    <script>
+        {
+            const CAT = { n: "요즘 신조어", "90": "90년대", "00": "2000년대", "10": "2010년대", "20": "2020년대 초" };
+            // [분류, 문제, 정답, 인정답, 해설, 시기, 초성힌트(선택)]
+            const RAW = [
+                ["n", "안 좋은 일도 초긍정으로 바꿔 생각하는 ‘원영적 사고’. 이때 외치는 말은? “완전 ○○○○잖아!”", "럭키비키", [], "아이브 장원영의 초긍정 화법에서 퍼진 말이에요.", "2024"],
+                ["n", "내가 닮고 싶고 추구하는 이미지나 분위기. “제 ○○○는 청순이에요”", "추구미", [], "추구(追求) + 미(美). 현실적으로 닿을 수 있는 모습은 ‘도달가능미’라고 해요.", "2024"],
+                ["n", "“이 카페 완전 ○○” — 분위기·감성이 좋다는 두 글자 줄임말", "느좋", ["느낌좋은", "느낌좋다"], "‘느낌 좋은’의 줄임말. 느좋 카페, 느좋 플레이리스트처럼 써요.", "2024"],
+                ["n", "특별한 일 없이 평범하게 흘러가는 하루의 소중함. 세 글자 줄임말은?", "아보하", ["아주보통의하루"], "‘아주 보통의 하루’. 《트렌드 코리아 2025》 키워드로도 꼽혔어요.", "2025"],
+                ["n", "천천히 늙기 위해 식단·운동·수면을 챙기는 생활 방식. 네 글자로?", "저속노화", [], "느리게(저속) 늙는다(노화)는 뜻. 잡곡밥, 혈당 관리 열풍과 함께 퍼졌어요.", "2024~2025"],
+                ["n", "스트레스 받을 때 당기는 매운 음식을 부르는 말. “아, ○○○○ 땡긴다!”", "위쑤시개", [], "위를 쑤시는 매운맛 + 이쑤시개 말장난. 개그 유튜브의 ‘2025 신조어’ 영상에서 퍼졌어요.", "2025"],
+                ["n", "헬스장 인증샷에 꼭 붙는 해시태그. “#○○○”", "오운완", ["오늘운동완료"], "‘오늘 운동 완료’의 줄임말이에요.", "요즘"],
+                ["n", "열받는다를 장난스럽게 더 세게! “아 진짜 ○○○!”", "킹받네", ["킹받다", "킹받아"], "King(왕) + 열받다. 진짜 화났다기보다 웃기게 약 오를 때 써요.", "요즘"],
+                ["n", "내가 벌인 일 때문에 내가 고생할 때. 세 글자 줄임말은?", "스불재", ["스스로불러온재앙"], "‘스스로 불러온 재앙’. 야식 먹고 다음 날 후회할 때 딱!", "요즘"],
+                ["n", "“알아서 잘 딱 깔끔하고 센스 있게”를 다섯 글자로 줄이면?", "알잘딱깔센", [], "일을 부탁하면서 ‘눈치껏 잘해 줘’라는 뜻으로 써요.", "요즘"],
+                ["n", "약속 잡자마자 달력에 저장! “그날 ○○!”", "캘박", ["캘린더박제"], "‘캘린더 박제’. 일정 확정이라는 뜻이에요.", "요즘"],
+                ["n", "“오늘 점심 뭐 먹지?” 단톡방에 올리는 세 글자", "점메추", ["점심메뉴추천"], "‘점심 메뉴 추천’. 저녁은 ‘저메추’예요.", "요즘"],
+                ["n", "할 말은 많지만 하지 않겠다. 네 글자 줄임말은?", "할많하않", [], "불만이 있어도 꾹 참을 때 쓰는 말이에요.", "요즘"],
+                ["n", "선수나 가수의 기량·컨디션이 최고일 때. “오늘 ○ 미쳤다!”", "폼", ["form", "폼미쳤다"], "영어 form(기량)에서 왔어요. 스포츠 중계에서 일상어가 됐죠.", "2023~"],
+                ["n", "맛있는 음식을 보고 “군침이 싹 도네”를 두 글자로?", "군싹", [], "‘군침이 싹 도네’의 줄임말이에요.", "2023~"],
+                ["n", "사귀기 직전 썸 단계. ‘사’귀다보다 하나 모자라서 ○귀다", "삼귀다", ["삼", "삼귀는중"], "‘사귀다’의 사를 숫자 4로 보고, 그 전 단계라서 3(삼)!", "요즘"],
+                ["n", "소개팅 말고 자연스럽게 만나는 게 좋아. 세 글자로?", "자만추", ["자연스러운만남추구"], "‘자연스러운 만남 추구’. 반대는 ‘인만추’(인위적인 만남 추구).", "요즘"],
+                ["n", "“그건 사람마다 달라~”를 세 글자로 줄이면?", "사바사", ["사람바이사람"], "‘사람 by 사람’. 비슷한 말로 ‘케바케’(case by case)가 있어요.", "요즘"],
+                ["n", "일요일 밤 직장인의 탄식, “내일 또 출근”의 줄임말", "내또출", ["내일또출근"], "‘내일 또 출근’. 슬픈 신조어예요.", "요즘"],
+                ["n", "게시글 제목만 봐도 내용을 다 알 수 있을 때. 세 글자로?", "제곧내", ["제목이곧내용"], "‘제목이 곧 내용’이에요.", "요즘"],
+                ["n", "억지로 끌어올린 텐션. 반대말은 ‘찐텐’", "억텐", ["억지텐션"], "‘억지 텐션’. 진짜 신난 건 ‘찐텐’!", "요즘"],
+                ["n", "“우리 말 편하게 하자!” SNS에서 반말하자고 할 때 쓰는 두 글자", "반모", ["반말모드"], "‘반말 모드’. 존댓말은 ‘존모’예요.", "요즘"],
+                ["n", "검색하면 바로 나오는 걸 자꾸 물어보는 사람. ‘손가락 공주’를 영어로 줄이면?", "핑프", ["핑거프린세스", "핑거프린스"], "‘핑거 프린세스/프린스’. 손가락 하나 까딱하기 싫다는 뜻이에요.", "요즘"],
+                ["n", "외모·학력·직업·성격까지 다 갖춘 완벽한 사람. ○○○ 인간", "육각형", ["육각형인간"], "능력치 그래프가 꽉 찬 육각형인 데서 나온 말. 《트렌드 코리아 2024》 키워드예요.", "2024"],
+                ["n", "뉴스 한 장면에서 시작된 밈. “꽁꽁 얼어붙은 한강 위로 ○○○가 걸어다닙니다”", "고양이", [], "방송 뉴스 멘트가 화제가 되며 노래와 챌린지로 번졌어요.", "2024"],
+                ["n", "마라탕 + 과일 꼬치 간식을 합친 유행 노래 제목. “마라○○○”", "마라탕후루", ["탕후루"], "초등학생들 사이에서 특히 크게 유행한 노래예요.", "2024"],
+                ["n", "인스타그램 스토리에 “궁금한 거 다 물어봐!” 하고 여는 질문 창. 두 글자로?", "무물", ["무엇이든물어보세요"], "‘무엇이든 물어보세요’의 줄임말이에요.", "요즘"],
+                ["n", "분위기 좋은 카페를 세 글자로?", "분좋카", ["분위기좋은카페"], "사진 찍기 좋은 감성 카페를 말할 때 써요.", "요즘"],
+
+                ["90", "〈일요일 일요일 밤에〉 ‘인생극장’에서 이휘재가 갈림길마다 외친 말. “그래, ○○했어!”", "결심", ["결심했어", "그래결심했어"], "두 갈래 인생을 차례로 보여주던 코너. 전 국민 유행어가 됐어요.", "1990년대 중반"],
+                ["90", "삐삐 숫자 암호 “8282”의 뜻은?", "빨리빨리", ["빨리"], "숫자를 소리 나는 대로 읽으면 ‘팔이팔이 → 빨리빨리’.", "1990년대"],
+                ["90", "삐삐 숫자 암호 “1004”의 뜻은?", "천사", [], "숫자 그대로 ‘천사’. 연인에게 보내던 단골 암호예요.", "1990년대"],
+                ["90", "압구정동을 누비던 부유층 젊은이들을 부르던 말. ○○○족", "오렌지족", ["오렌지"], "당시 귀한 수입 과일 오렌지의 이미지에서 나왔다는 설이 많아요.", "1990년대 초"],
+                ["90", "‘도무지 알 수 없는 신세대’라는 뜻으로 90년대 젊은이를 부르던 말. ○세대", "X세대", ["x", "엑스", "엑스세대"], "광고와 언론을 타고 퍼진 말로, 개성 강한 신세대를 뜻했어요.", "1993~1994", "알파벳 한 글자 + 세대"],
+                ["90", "“이 노래 진짜 ○ 좋아!” ‘최고’라는 뜻으로 쓰던 한 글자", "캡", ["캡좋아"], "이후 ‘짱’에게 자리를 넘겨줬죠.", "1990년대"],
+                ["90", "주스 광고에서 엄지를 척 들며 외친 포르투갈어. “○○!”", "따봉", [], "광고로 유명해져 90년대 내내 ‘최고’라는 뜻으로 쓰였어요.", "1989~1990년대"],
+                ["90", "PC통신 대화방에 들어가면 하던 인사. “○○○○~”", "방가방가", ["방가"], "‘반갑다’를 귀엽게 줄인 말. 하이텔·천리안·나우누리 시절!", "1990년대"],
+                ["90", "PC통신 동호회에서 갑자기 잡는 즉석 모임. “오늘 ○○ 콜?”", "번개", ["번개모임"], "번개처럼 갑자기 모인다고 해서. 정기 모임은 ‘정모’였어요.", "1990년대"],
+                ["90", "IMF 외환위기 때 절약 운동. “아껴 쓰고, 나눠 쓰고, 바꿔 쓰고, 다시 쓰고”를 줄이면?", "아나바다", [], "각 구절 첫 글자를 모은 말이에요.", "1997~1998"],
+                ["90", "번화가에서 낯선 사람이 다가와 묻던 그 말. “○를 아십니까?”", "도", ["도를아십니까"], "어디서나 듣던 말이라 개그 소재로도 많이 쓰였어요.", "1990년대"],
+                ["90", "심형래의 바보 캐릭터 유행어. “○○ 없~다!”", "영구", ["영구없다"], "영화 〈영구와 공룡 쮸쮸〉까지 나온 국민 캐릭터예요.", "1980년대 말~1990년대"],
+                ["90", "1992년 데뷔해 ‘문화대통령’으로 불린 3인조 그룹은?", "서태지와아이들", ["서태지"], "데뷔곡 ‘난 알아요’로 가요계를 뒤집었어요.", "1992"],
+                ["90", "학교 최고 인기 남학생은 ‘킹카’. 그럼 여학생은?", "퀸카", [], "트럼프 카드의 킹·퀸에서 나온 말이에요.", "1990년대"],
+                ["90", "스타크래프트 열풍과 함께 동네마다 생긴 곳은?", "PC방", ["피시방"], "초고속 인터넷 보급과 함께 전국으로 퍼졌어요.", "1998~", "PC + ㅂ"],
+                ["90", "허리춤에 차고 다니던 무선호출기의 애칭은?", "삐삐", [], "호출이 오면 울리던 소리에서 나온 이름. 공중전화 줄서기는 필수였죠.", "1990년대"],
+
+                ["00", "얼굴이 잘생기거나 예쁜 사람. “○○ 출신 연예인”", "얼짱", [], "‘얼굴 짱’. 인터넷 얼짱 카페에서 연예인 데뷔로 이어지기도 했어요.", "2000년대 초"],
+                ["00", "싸이월드에서 배경음악·스킨을 살 때 쓰던 사이버 머니는?", "도토리", [], "도토리 1개 = 100원. 미니홈피 꾸미기 필수품!", "2000년대"],
+                ["00", "싸이월드에서 친한 친구끼리 맺던 관계. “○○ 신청합니다”", "일촌", [], "가족 촌수에서 따온 말. ‘일촌평’으로 인사를 남겼죠.", "2000년대"],
+                ["00", "신구 선생님의 햄버거 광고 대사. “니들이 ○맛을 알아?”", "게", ["게맛"], "지금도 패러디되는 광고 명대사예요.", "2001"],
+                ["00", "새해 덕담이 된 카드 광고 대사. “여러분, ○○ 되세요!”", "부자", [], "배우 김정은이 외친 광고 대사예요.", "2002"],
+                ["00", "영화 〈친구〉의 명대사. “니가 가라, ○○○”", "하와이", [], "부산 사투리 명대사로 지금도 패러디돼요.", "2001"],
+                ["00", "영화 〈친절한 금자씨〉의 짧고 강한 한마디. “○○ 잘하세요”", "너나", ["너나잘하세요"], "이영애가 연기한 금자의 대사예요.", "2005"],
+                ["00", "드라마 〈다모〉의 명대사. “아프냐? 나도 ○○○”", "아프다", [], "이서진이 연기한 황보윤의 대사로 ‘다모폐인’을 낳았어요.", "2003"],
+                ["00", "‘지켜주지 못해 미안해’. 세 글자 줄임말은?", "지못미", [], "굴욕 사진이 퍼진 스타에게 팬들이 남기던 말이에요.", "2000년대 후반"],
+                ["00", "‘안구에 습기 찬다’ — 안타까워 눈물 날 때 쓰던 두 글자", "안습", [], "‘안구에 습기’의 줄임말이에요.", "2000년대"],
+                ["00", "‘짱’으로도 부족해 킹 + 왕 + 짱을 합친 최강 칭찬은?", "킹왕짱", [], "최고 중의 최고라는 뜻이에요.", "2000년대 후반"],
+                ["00", "엽기토끼 마시마로, 영화 〈○○적인 그녀〉로 대표되는 유행어", "엽기", [], "엉뚱하고 기발하다는 뜻으로 크게 유행했어요.", "2000~2001"],
+                ["00", "무릎 꿇고 좌절한 사람 모양의 알파벳 이모티콘은?", "OTL", ["orz"], "O는 머리, T는 팔과 몸통, L은 꿇은 다리예요.", "2000년대", "알파벳 세 글자"],
+                ["00", "“완전 소중해”를 두 글자로?", "완소", [], "‘완소남’, ‘완소 아이템’처럼 썼어요.", "2000년대 중반"],
+                ["00", "화장하지 않은 맨얼굴을 부르던 말", "쌩얼", ["생얼"], "연예인 ‘쌩얼 공개’가 화제가 되던 시절이에요.", "2000년대 중반"],
+                ["00", "영화 〈살인의 추억〉 명대사. “○은 먹고 다니냐?”", "밥", ["밥은먹고다니냐"], "송강호가 연기한 형사의 대사예요.", "2003"],
+                ["00", "운동으로 탄탄한 몸을 만든 사람. “○짱 아줌마”", "몸짱", ["몸"], "‘몸짱 아줌마’ 열풍과 함께 유행했어요.", "2004 무렵"],
+
+                ["10", "전 세계를 말춤으로 흔든 노래. “오빤 ○○ 스타일”", "강남", ["강남스타일"], "싸이의 노래로 유튜브 최초 10억 뷰를 넘었어요.", "2012"],
+                ["10", "멘탈이 무너졌다! 두 글자로?", "멘붕", ["멘탈붕괴"], "‘멘탈 붕괴’. 예능 자막을 타고 전 국민 유행어가 됐어요.", "2012 무렵"],
+                ["10", "사귀는 건 아닌데 묘한 관계. “우리 ○ 타는 중”", "썸", [], "영어 something에서. 같은 제목의 노래로 더 유행했어요.", "2014"],
+                ["10", "작지만 확실한 행복. 세 글자로?", "소확행", ["작지만확실한행복"], "무라카미 하루키 에세이에서 나온 말이에요.", "2018"],
+                ["10", "“인생은 한 번뿐!” 현재를 즐기자는 영어 줄임말", "욜로", ["yolo"], "You Only Live Once의 줄임말이에요.", "2016~2017"],
+                ["10", "가상화폐 열풍 때 “올라라!”를 외치던 말. “○○○!”", "가즈아", [], "‘가자’를 힘껏 늘인 말이에요.", "2017~2018"],
+                ["10", "갑자기 분위기가 싸해졌다. 세 글자로?", "갑분싸", [], "‘갑자기 분위기 싸해짐’.", "2018"],
+                ["10", "“답은 정해져 있고 너는 대답만 해” 세 글자로?", "답정너", [], "원하는 대답을 정해 놓고 묻는 사람을 말해요.", "2010년대"],
+                ["10", "도저히 넘을 수 없는 엄청난 차이. “그 사람은 ○○○이야”", "넘사벽", [], "‘넘을 수 없는 4차원의 벽’.", "2010년대 초"],
+                ["10", "부모의 경제력으로 계층을 나눈 ‘수저 계급론’. 금수저의 반대는?", "흙수저", [], "청년층 사이에서 퍼진 말이에요.", "2015"],
+                ["10", "고구마 먹은 듯 답답한 상황을 뻥 뚫어주는 시원한 말·행동", "사이다", [], "반대로 답답한 건 ‘고구마’라고 해요.", "2010년대 중반"],
+                ["10", "혼자 먹는 밥. 두 글자로?", "혼밥", [], "혼술, 혼영(혼자 영화)까지 ‘혼○’ 시리즈가 유행했어요.", "2010년대 중반"],
+                ["10", "영화 〈곡성〉의 사투리 명대사. “○○ 중헌디?”", "뭣이", ["뭣이중헌디"], "엄청난 패러디를 낳은 대사예요.", "2016"],
+                ["10", "개그콘서트에서 김지민이 유행시킨 말. “○○ 아니까~”", "느낌", ["느낌아니까"], "말끝을 올리는 특유의 억양까지 따라 했죠.", "2013"],
+                ["10", "‘멍멍이’를 글자 모양이 닮게 바꿔 쓴 말. 귀여운 강아지를 부를 때", "댕댕이", [], "멍→댕처럼 모양이 닮은 글자로 바꾸는 ‘야민정음’ 놀이예요.", "2010년대 후반"],
+                ["10", "무리에 잘 어울리는 사람은 ‘인싸’. 혼자 노는 사람은?", "아싸", ["아웃사이더"], "인사이더 / 아웃사이더의 줄임말이에요.", "2018"],
+                ["10", "“졌지만 잘 싸웠다!” 세 글자로?", "졌잘싸", [], "스포츠 경기 뒤 응원할 때 많이 썼어요.", "2010년대 후반"],
+                ["10", "얼어 죽어도 아이스 아메리카노! 세 글자로?", "얼죽아", [], "한겨울에도 아이스만 고집하는 사람들. 반대는 ‘쪄죽따’.", "2010년대 후반"],
+                ["10", "돈을 써 버리는 재미. 소소하게 탕진하며 스트레스 풀기", "탕진잼", [], "‘탕진 + 재미’. 인형 뽑기 열풍과 함께 유행했어요.", "2017"],
+                ["10", "아저씨들의 썰렁한 말장난을 부르는 말. ○○개그", "아재개그", ["아재"], "‘아재’는 아저씨의 사투리예요.", "2015 무렵"],
+
+                ["20", "“무슨 일이고?”를 숫자로! “머선○○○”", "머선129", ["129", "머선일이고"], "경상도 사투리 ‘머선 일이고’를 숫자 129(일이구)로 바꾼 말이에요.", "2020", "ㅁㅅ + 숫자 세 개"],
+                ["20", "노래가 뒤늦게 역주행하며 생긴 말. “1일 1○”", "깡", ["1일1깡"], "하루 한 번 비의 ‘깡’ 뮤직비디오를 본다는 뜻이에요.", "2020"],
+                ["20", "코로나 시기 집에만 있다 살이 확 찐 사람을 부르던 말", "확찐자", [], "‘확진자’를 비튼 말장난이에요.", "2020"],
+                ["20", "주식을 막 시작한 초보 투자자. 주식 + 어린이 = ?", "주린이", [], "‘○린이’는 초보라는 뜻. 골린이(골프), 헬린이(헬스)도 있어요.", "2020"],
+                ["20", "외국인 매도에 맞서 주식을 사들인 개인 투자자들. ○○개미", "동학개미", ["동학"], "동학농민운동에 빗댄 말. 해외 주식파는 ‘서학개미’예요.", "2020"],
+                ["20", "영혼까지 끌어모아 집이나 주식을 산다. 두 글자로?", "영끌", [], "대출을 최대한 받아 투자하는 걸 말해요.", "2020~2021"],
+                ["20", "착한 가게에 일부러 찾아가 매상을 올려주는 것. “○쭐 내러 가자!”", "돈쭐", ["돈"], "‘돈 + 혼쭐’. 혼내 준다는 말을 반대로 비틀었어요.", "2021"],
+                ["20", "“어쩌라고”를 장난스럽게. “어쩔○○”", "어쩔티비", ["티비", "tv", "어쩔tv"], "받아치는 말은 ‘저쩔티비’였죠.", "2021"],
+                ["20", "‘그 자체’를 음식 이름으로 비튼 말. “완전 아이돌 그 ○○”", "그잡채", ["잡채"], "잡채로 말장난한 표현이에요.", "2021"],
+                ["20", "e스포츠에서 시작된 말. ‘중요한 건 꺾이지 않는 마음’을 줄이면?", "중꺾마", ["중요한건꺾이지않는마음"], "월드컵 응원 문구로도 쓰이며 전 국민 유행어가 됐어요.", "2022"],
+                ["20", "“누가 칼 들고 협박했냐?” 스스로 택했으면 불평 말라는 세 글자", "누칼협", [], "꽤 냉소적인 말이라 상황 봐서 써야 해요.", "2022"],
+                ["20", "공감 대신 해결책만 말하는 친구에게. “너 ○야?”", "T", ["티"], "MBTI의 사고형(T)·감정형(F)에서 나온 말이에요.", "2023", "알파벳 한 글자"],
+                ["20", "계획이 틀어져도 웃으며 “○○○ 좋아!”", "오히려", ["오히려좋아"], "꼬인 상황도 긍정적으로 받아들이는 화법이에요.", "2021"],
+                ["20", "대충 말고 부지런하고 생산적인 삶. ○생", "갓생", ["갓"], "God(신) + 인생. 미라클 모닝, 운동 인증과 함께 유행했어요.", "2021~2022"],
+                ["20", "EBS 펭귄 크리에이터의 인사. “○하!”", "펭하", ["펭"], "‘펭수 하이’를 줄인 인사예요.", "2019~2020"],
+                ["20", "도전할 때 힘차게 외치는 말. “○○○○!”", "가보자고", [], "예능과 SNS에서 크게 유행했어요.", "2022"]
+            ];
+            const BANK = RAW.map(r => ({ c: r[0], q: r[1], a: r[2], alt: r[3], e: r[4], y: r[5], h: r[6] }));
+            const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+            const cho = s => [...s].map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : (ch === " " ? " " : ch) }).join(" ");
+            const norm = s => String(s).toLowerCase().replace(/[\s.,!?~'"‘’“”·\-()#]/g, "");
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+            const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
+            const pick = a => a[Math.random() * a.length | 0];
+            const MC_OK = ["딩동댕~! 정답입니다!", "오~ 이걸 맞히다니! 박수 주세요!", "역시! 세대 통합의 주인공!", "완벽해요! 오늘 MVP 예감!"];
+            const MC_NO = ["땡~! 아쉽습니다!", "아이고~ 다음 문제에서 만회합시다!", "괜찮아요, 이건 어려웠어요!", "땡! 이제 알았으니 내일 써먹어 보세요!"];
+            const MC_STEAL = ["뺏기 성공! 이 맛에 팀전 하죠!", "가로채기 성공! 분위기 반전!"];
+            const $ = id => document.getElementById(id);
+
+            const S = { mode: "solo", eras: new Set(["n", "90", "00", "10", "20"]), teams: [], per: 10, k: 0, total: 0, cur: null, phase: "ask", hint: false, ok: 0, done: 0, last: null, decks: {} };
+
+            $("modeOpts").addEventListener("click", e => {
+                const b = e.target.closest(".opt"); if (!b) return; S.mode = b.dataset.mode;
+                document.querySelectorAll("#modeOpts .opt").forEach(x => x.setAttribute("aria-pressed", x === b));
+                $("teamSet").classList.toggle("hide", S.mode !== "team")
+            });
+            $("eraChips").addEventListener("click", e => {
+                const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.era;
+                S.eras.has(k) ? S.eras.delete(k) : S.eras.add(k); b.setAttribute("aria-pressed", S.eras.has(k)); $("setErr").textContent = ""
+            });
+            $("startBtn").addEventListener("click", start);
+            $("homeBtn").addEventListener("click", () => show("setup"));
+
+            function show(id) { ["setup", "game", "end"].forEach(s => $(s).classList.toggle("hide", s !== id)); $("homeBtn").classList.toggle("hide", id === "setup"); window.scrollTo({ top: 0 }) }
+
+            function start() {
+                if (!S.eras.size) { $("setErr").textContent = "연대를 하나 이상 골라 주세요."; return }
+                S.decks = {}; S.decadeOrder = shuffle([...S.eras].filter(e => e !== "n")); S.dIdx = 0;
+                S.k = 0; S.ok = 0; S.done = 0; S.per = +$("per").value;
+                S.teams = [{ name: $("tA").value.trim() || "A팀", score: 0 }, { name: $("tB").value.trim() || "B팀", score: 0 }];
+                S.total = S.mode === "team" ? S.per * 2 : Infinity;
+                show("game"); next();
+            }
+            function draw(c) { if (!S.decks[c] || !S.decks[c].length) S.decks[c] = shuffle(BANK.filter(q => q.c === c)); return S.decks[c].pop() }
+            function nextDecade() { const o = S.decadeOrder; const c = o[S.dIdx % o.length]; S.dIdx++; return c }
+            function next() {
+                if (S.k >= S.total) return end();
+                const hasN = S.eras.has("n"), hasD = S.decadeOrder.length > 0;
+                let wantN = S.mode === "team" ? ((Math.floor(S.k / 2) + S.k) % 2 === 0) : (S.k % 2 === 0);
+                if (!hasN) wantN = false; if (!hasD) wantN = true;
+                S.cur = draw(wantN ? "n" : nextDecade());
+                S.phase = "ask"; S.hint = false; S.last = null; S.owner = S.k % 2; S.result = null; render();
+            }
+            const owner = () => S.teams[S.owner], stealer = () => S.teams[1 - S.owner];
+            function check(v) {
+                const n = norm(v); if (!n) return false; const list = [S.cur.a, ...S.cur.alt].map(norm);
+                return list.some(a => a === n || (a.length >= 4 && n.includes(a)))
+            }
+            function award(who, pts) { if (S.mode === "team") S.teams[who].score += pts }
+
+            function answer(val, spoken) {
+                const ok = spoken === undefined ? check(val) : spoken;
+                const steal = S.phase === "steal" || S.phase === "stealJudge";
+                const who = steal ? 1 - S.owner : S.owner;
+                const pts = steal ? 5 : (S.hint ? 5 : 10);
+                S.last = { who, pts, ok, typed: spoken === undefined ? val : null, steal };
+                if (ok) { award(who, pts); return finish(true, steal) }
+                if (S.mode === "team" && !steal) { S.phase = "steal"; return render() }
+                finish(false, steal);
+            }
+            function finish(ok, steal) {
+                if (S.mode === "solo") { S.done++; if (ok) S.ok++ }
+                S.result = { ok, steal }; S.phase = "result"; S.k++; render();
+            }
+            function grant() { // MC가 입력 답을 정답으로 인정
+                const L = S.last; if (!L || L.ok) return; L.ok = true; award(L.who, L.pts);
+                if (S.phase === "steal") { finish(true, false); return }
+                if (S.mode === "solo") S.ok++; S.result = { ok: true, steal: L.steal }; render();
+            }
+
+            function scoreBar() {
+                if (S.mode === "solo") return `<div class="solo"><span>맞힌 문제 <b>${S.ok}</b> / 푼 문제 ${S.done}</span><button class="btn-sub" data-act="quit">그만하고 결과 보기</button></div>`;
+                const qn = Math.min(S.k + (S.phase === "result" ? 0 : 1), S.total);
+                const tm = i => `<div class="tm ${i === S.owner && S.phase !== "result" ? "on" : ""}"><div class="nm">${esc(S.teams[i].name)}</div><div class="pt">${S.teams[i].score}</div></div>`;
+                return `<div class="score">${tm(0)}<div class="prog">문제<b>${qn} / ${S.total}</b></div>${tm(1)}</div>`;
+            }
+            function render() {
+                $("scoreBar").innerHTML = scoreBar();
+                const q = S.cur, team = S.mode === "team";
+                let h = `<div class="tags"><span class="tag ${q.c === "n" ? "n" : ""}">${CAT[q.c]}</span>`;
+                if (team && S.phase !== "result") h += `<span class="tag turn">${esc((S.phase.startsWith("steal") ? stealer() : owner()).name)} ${S.phase.startsWith("steal") ? "뺏기 찬스" : "차례"}</span>`;
+                h += `</div><p class="q">${esc(q.q)}</p>`;
+                if (S.hint && S.phase !== "result") h += `<p class="hint" aria-label="초성 힌트">${esc(q.h || cho(q.a))}</p>`;
+                if (S.phase === "steal") {
+                    h += `<div class="stealbox">땡! ${esc(owner().name)} 오답. ${esc(stealer().name)}, 뺏으면 +5점!</div>`;
+                    if (S.last && S.last.typed) h += `<p class="typed">방금 입력한 답: “${esc(S.last.typed)}” <button class="link" data-act="grant">MC 판정: 이것도 정답 인정</button></p>`;
+                }
+                if (S.phase === "ask" || S.phase === "steal") {
+                    h += `<form class="ans" id="ansForm"><input id="ansIn" autocomplete="off" placeholder="정답을 입력하세요" aria-label="정답 입력"><button class="btn-main">정답!</button></form>
+    <div class="row">${!S.hint && S.phase === "ask" ? `<button class="btn-sub" data-act="hint">초성 힌트${team ? " (점수 절반)" : ""}</button>` : ""}
+    <button class="btn-sub" data-act="spoken">말로 대답했어요 · 정답 확인</button>
+    <button class="btn-sub" data-act="pass">${S.phase === "steal" ? "뺏기 패스" : "모르겠어요 (패스)"}</button></div>`;
+                }
+                if (S.phase === "judge" || S.phase === "stealJudge") {
+                    h += `<div class="reveal"><div class="lab">정답은</div><div class="a">${esc(q.a)}</div>
+    <p class="mc">${esc((S.phase === "stealJudge" ? stealer() : team ? owner() : { name: "여러분" }).name)}, 방금 말한 답이 맞았나요?</p>
+    <div class="row"><button class="btn-ok" data-act="yes">맞혔어요!</button><button class="btn-no" data-act="no">틀렸어요</button></div></div>`;
+                }
+                if (S.phase === "result") {
+                    const r = S.result, ok = r.ok;
+                    h += `<p class="verdict ${ok ? "ok" : "no"}">${ok ? "딩동댕!" : "땡!"}</p>
+    <p class="mc">${esc(ok ? (r.steal ? pick(MC_STEAL) : pick(MC_OK)) : pick(MC_NO))}${team && ok ? ` ${esc(S.teams[S.last.who].name)} +${S.last.pts}점` : ""}</p>
+    <div class="reveal" style="border:0;padding-top:0;margin-top:0"><div class="lab">정답</div><div class="a">${esc(q.a)}</div></div>
+    <div class="exp">${esc(q.e)}<small>${esc(CAT[q.c])} · ${esc(q.y)}</small></div>`;
+                    if (!ok && S.last && S.last.typed) h += `<p class="typed">입력한 답: “${esc(S.last.typed)}” <button class="link" data-act="grant">MC 판정: 정답 인정</button></p>`;
+                    const last = team && S.k >= S.total;
+                    h += `<button class="go" data-act="next">${last ? "최종 결과 보기" : "다음 문제"}</button>`;
+                }
+                $("board").innerHTML = h;
+                const f = $("ansForm");
+                if (f) { f.addEventListener("submit", e => { e.preventDefault(); const v = $("ansIn").value; if (norm(v)) answer(v) }); $("ansIn").focus({ preventScroll: true }) }
+            }
+            document.addEventListener("click", e => {
+                const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+                if (a === "hint") { S.hint = true; render() }
+                else if (a === "spoken") { S.phase = S.phase === "steal" ? "stealJudge" : "judge"; render() }
+                else if (a === "yes") answer(null, true);
+                else if (a === "no") answer(null, false);
+                else if (a === "pass") { S.last = null; if (S.phase === "ask" && S.mode === "team") { S.phase = "steal"; render() } else finish(false, S.phase === "steal") }
+                else if (a === "grant") grant();
+                else if (a === "next") next();
+                else if (a === "quit") end();
+            });
+            document.addEventListener("keydown", e => { if (e.key === "Enter" && S.phase === "result" && !$("game").classList.contains("hide")) { e.preventDefault(); next() } });
+
+            function end() {
+                let h;
+                if (S.mode === "team") {
+                    const [a, b] = S.teams, tie = a.score === b.score, w = a.score > b.score ? a : b;
+                    h = `<p class="verdict ok" style="color:var(--bg)">${tie ? "무승부!" : esc(w.name) + " 우승!"}</p>
+    <p class="mc">${tie ? "세대 차이? 그런 거 없습니다! 사이좋게 공동 우승!" : "축하합니다~! 진 팀은 오늘 설거지 당번 어떠세요?"}</p>
+    <div class="score" style="margin:18px 0;grid-template-columns:1fr 1fr">${S.teams.map(t => `<div class="tm"><div class="nm">${esc(t.name)}</div><div class="pt">${t.score}점</div></div>`).join("")}</div>`;
+                } else {
+                    const rate = S.done ? Math.round(S.ok / S.done * 100) : 0;
+                    h = `<p class="verdict ok" style="color:var(--bg)">${S.ok} / ${S.done} 정답</p>
+    <p class="mc">${S.done === 0 ? "다음엔 한 문제라도 풀어 봐요!" : rate >= 80 ? "세대 통역사 인정! 어느 세대랑도 대화 가능!" : rate >= 50 ? "훌륭해요! 조금만 더 하면 신조어 박사!" : "괜찮아요, 오늘 배운 말 가족 단톡방에서 써 보세요!"}</p>`;
+                }
+                h += `<div class="row" style="margin-top:16px"><button class="go" style="flex:1" data-end="again">한 판 더!</button><button class="btn-sub" data-end="setup">설정 바꾸기</button></div>`;
+                $("endBoard").innerHTML = h; show("end");
+            }
+            $("endBoard").addEventListener("click", e => { const b = e.target.closest("[data-end]"); if (!b) return; b.dataset.end === "again" ? start() : show("setup") });
+        }
+    </script>
+</body>
+
+</html>
