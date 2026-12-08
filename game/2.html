@@ -174,8 +174,8 @@
                     var(--gold) 25%, var(--deep) 25%, var(--deep) 50%,
                     var(--gold) 50%, var(--gold) 75%, var(--deep) 75%);
             background-size: 40px 40px;
-            /* 부드럽게 흐르지 않고 한 칸씩 뚝·딱 끊어서 이동 (0.4초마다 10px) */
-            animation: stripes 1.6s steps(4) infinite
+            /* 두 자리를 0.5초마다 왔다 갔다 → 노랑·남색이 자리를 바꾸며 깜빡이는 느낌 */
+            animation: stripes 1s steps(2) infinite
         }
 
         @keyframes stripes {
