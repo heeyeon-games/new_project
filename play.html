@@ -32,6 +32,10 @@
             background: #fff; color: #14173a; box-shadow: 0 4px 0 #070d3a;
         }
         .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #070d3a; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; }
+        .btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
+        header h1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        header h1 svg { flex: none; width: 1.1em; height: 1.1em; }
         main { flex: 1; display: flex; padding: 16px; min-height: 0; }
         .frame {
             flex: 1; border: 6px solid #ffd23f; border-radius: 16px; overflow: hidden;
@@ -49,21 +53,21 @@
             main { padding: 0; }
             .frame { border: 0; border-radius: 0; box-shadow: none; }
         }
-        body.touch.g1 main { position: relative; }
-        body.touch.g1 .mini {
+        body.touch main { position: relative; }
+        body.touch .mini {
             position: absolute; z-index: 5; top: 10px; left: 10px;
-            padding: 6px 12px; font-size: 16px; opacity: .85;
+            padding: 6px 12px; font-size: 15px; opacity: .9;
         }
-        /* 닭 쫓던 개를 휴대폰 가로로 할 때: 위쪽 바를 없애고 작은 메인 버튼만 띄움 */
-        @media (orientation: landscape) and (max-height: 600px) {
-            body.touch.g1 header { display: none; }
-            body.touch.g1 .mini { display: block; }
+        /* 휴대폰에서는 두 게임 모두 위쪽 바를 없애고 작은 ← 메인 버튼만 띄움 */
+        @media (max-width: 600px), (max-height: 600px) {
+            body.touch header { display: none; }
+            body.touch .mini { display: inline-flex; }
         }
         /* 닭 쫓던 개를 휴대폰 세로로 열었을 때: 게임 화면을 90도 돌려서 가로 모양으로 보여줌
            → 휴대폰만 옆으로 돌리면 바로 가로 화면으로 플레이 */
         @media (orientation: portrait) {
             body.touch.g1 header { display: none; }
-            body.touch.g1 .mini { display: block; }
+            body.touch.g1 .mini { display: inline-flex; }
             body.touch.g1 main {
                 position: fixed; top: 0; left: 0; padding: 0;
                 width: 100vh; height: 100vw;
@@ -77,19 +81,20 @@
 
 <body>
     <header>
-        <a class="btn" href="index.html">←<span class="label"> 메인으로</span></a>
+        <a class="btn" href="index.html" aria-label="메인으로"><i data-lucide="arrow-left"></i><span class="label">메인으로</span></a>
         <h1 id="title">게임</h1>
-        <button class="btn" id="restart">↻<span class="label"> 다시 하기</span></button>
-        <button class="btn" id="full">⛶<span class="label"> 전체화면</span></button>
+        <button class="btn" id="restart" aria-label="다시 하기"><i data-lucide="rotate-ccw"></i><span class="label">다시 하기</span></button>
+        <button class="btn" id="full" aria-label="전체화면"><i data-lucide="maximize"></i><span class="label">전체화면</span></button>
     </header>
     <main>
-        <a class="btn mini" href="index.html">← 메인</a>
+        <a class="btn mini" href="index.html" aria-label="메인으로"><i data-lucide="arrow-left"></i><span>메인</span></a>
         <div class="frame" id="frame"></div>
     </main>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
     <script>
         const GAMES = {
-            '1': { title: '🐕 닭 쫓던 개', src: 'game/1.html' },
-            '2': { title: '📺 가족 오락관', src: 'game/2.html' }
+            '1': { icon: 'dog', title: '닭 쫓던 개', src: 'game/1.html' },
+            '2': { icon: 'tv', title: '가족 오락관', src: 'game/2.html' }
         };
         const gid = new URLSearchParams(location.search).get('g');
         const game = GAMES[gid];
@@ -100,8 +105,8 @@
         if (!game) {
             frame.outerHTML = '<p class="missing">게임을 찾을 수 없어요.<br><br><a class="btn" href="index.html">메인으로</a></p>';
         } else {
-            document.title = game.title.replace(/^\S+\s/, '');
-            document.getElementById('title').textContent = game.title;
+            document.title = game.title;
+            document.getElementById('title').innerHTML = `<i data-lucide="${game.icon}"></i>${game.title}`;
             const iframe = document.createElement('iframe');
             iframe.src = game.src;
             iframe.allow = 'fullscreen; microphone';
@@ -119,6 +124,7 @@
             // 게임 영역 클릭 시 키보드 입력이 게임으로 가도록
             frame.addEventListener('pointerdown', () => iframe.contentWindow.focus());
         }
+        window.lucide && lucide.createIcons();
     </script>
 </body>
 

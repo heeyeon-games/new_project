@@ -75,6 +75,15 @@
             transition: transform .1s, box-shadow .1s;
         }
 
+        .games a svg {
+            display: block;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 12px;
+            color: #1b2fa0;
+            stroke-width: 2.2;
+        }
+
         .games a span {
             display: block;
             margin-top: 8px;
@@ -98,9 +107,11 @@
 <body>
     <h1>플래시 게임<small>made by 희연</small></h1>
     <div class="games">
-        <a href="play.html?g=1">🐕 닭 쫓던 개<span>닭을 잡고 울타리로 탈출!</span></a>
-        <a href="play.html?g=2">📺 가족 오락관<span>세대공감 유행어 퀴즈</span></a>
+        <a href="play.html?g=1"><i data-lucide="dog"></i>닭 쫓던 개<span>닭을 잡고 울타리로 탈출!</span></a>
+        <a href="play.html?g=2"><i data-lucide="tv"></i>가족 오락관<span>세대공감 유행어 퀴즈</span></a>
     </div>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+    <script>window.lucide && lucide.createIcons();</script>
 </body>
 
 </html>

@@ -41,8 +41,19 @@
   #tut .pm{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#5d7a34;font-size:13px;}
   #tut button{font:inherit;font-size:17px;font-weight:900;padding:10px 28px;border:0;border-radius:12px;background:#ffd23f;color:#14173a;}
   #touch.tutDone #tut{display:none;}
+  .tb{flex-direction:column;gap:2px;font-size:14px;}
+  .tb svg{width:40%;height:40%;stroke-width:2.5;}
+  .tb.small svg{width:22px;height:22px;}
+  #tut .ico{display:flex;gap:6px;color:#ffd23f;}
+  #tut .ico svg{width:44px;height:44px;}
+  #tut .pl span{flex-direction:column;gap:1px;font-size:10px;}
+  #tut .pl span svg{width:16px;height:16px;}
+  #tut .pr span svg{width:30px;height:30px;}
+  #tut .pm{gap:6px;}
+  #tut .pm svg{width:18px;height:18px;}
   @media (max-height:420px){ #tut{gap:8px;} #tut .ico{display:none;} #tut .phone{width:250px;} }
 </style>
+<script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
 <canvas id="c" width="960" height="640" tabindex="0"></canvas>
@@ -274,13 +285,14 @@ if (TOUCH) {
   const ui = document.createElement('div');
   ui.id = 'touch';
   ui.innerHTML = '<div id="stick"><div id="knob"></div></div>'
-    + '<div id="tbtns"><div class="tb" id="tbSkill">둔갑</div><div class="tb" id="tbSneak">살금</div></div>'
-    + '<div class="tb small" id="tbPause">⏸</div>'
-    + '<div id="tut"><b class="ico">📱↻</b><h2>휴대폰을 가로로 돌려서 플레이해 주세요!</h2>'
-    + '<div class="phone"><div class="pl"><span>둔갑</span><span>살금</span></div><div class="pm">🐕 게임 화면</div><div class="pr"><span>🕹️</span></div></div>'
+    + '<div id="tbtns"><div class="tb" id="tbSkill"><i data-lucide="sparkles"></i>둔갑</div><div class="tb" id="tbSneak"><i data-lucide="footprints"></i>살금</div></div>'
+    + '<div class="tb small" id="tbPause"><i data-lucide="pause"></i></div>'
+    + '<div id="tut"><b class="ico"><i data-lucide="smartphone"></i><i data-lucide="rotate-cw"></i></b><h2>휴대폰을 가로로 돌려서 플레이해 주세요!</h2>'
+    + '<div class="phone"><div class="pl"><span><i data-lucide="sparkles"></i>둔갑</span><span><i data-lucide="footprints"></i>살금</span></div><div class="pm"><i data-lucide="dog"></i>게임 화면</div><div class="pr"><span><i data-lucide="joystick"></i></span></div></div>'
     + '<p>왼쪽 <b>둔갑</b>·<b>살금</b> 버튼 / 오른쪽 <b>조이스틱</b>으로 이동</p>'
     + '<button id="tutOk">알겠어요!</button></div>';
   document.body.appendChild(ui);
+  window.lucide && lucide.createIcons();
   document.getElementById('tutOk').addEventListener('click', () => ui.classList.add('tutDone'));
   const stick = document.getElementById('stick'), knob = document.getElementById('knob');
   const DIRS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
@@ -696,7 +708,7 @@ function render(){
       '· 경계도 100% → 주인에게 들킴! (목숨 3개)',
       '· 짚더미·여물통·닭장 뒤로 숨으면 시야가 가려진다',
       '· 4단계부터 주인이 손전등을 들고 순찰한다',
-      TOUCH ? '· ⏸ 버튼 : 일시정지' : '· P : 일시정지',
+      TOUCH ? '· 오른쪽 위 일시정지 버튼' : '· P : 일시정지',
       S.best.level>0 ? `최고 기록: ${S.best.level}단계 · ${S.best.score}점` : '',
     ], TOUCH ? '화면을 터치해서 시작' : 'Enter 또는 클릭으로 시작', { w:640, left:true, titleSize:52 });
   } else if (S.mode==='ready'){
