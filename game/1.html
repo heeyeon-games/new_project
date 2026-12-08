@@ -9,7 +9,7 @@
 <style>
   html,body{margin:0;height:100%;background:#141a10;}
   body{display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  canvas{width:min(100vw,150vh);height:auto;display:block;outline:none;image-rendering:auto;touch-action:none;}
+  canvas{width:min(100vw,150vh);height:auto;aspect-ratio:3/2;display:block;outline:none;image-rendering:auto;touch-action:none;}
   /* 터치 컨트롤: 조이스틱 크기는 캔버스 양옆 빈 공간에 맞춤 */
   #touch{--s:clamp(96px, calc((100vw - 150vh) / 2 - 20px), 140px);position:fixed;inset:0;pointer-events:none;
     user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;}
@@ -71,7 +71,15 @@ const TAU = Math.PI * 2;
 /* 글자 크기: 10·12·14·16·20·24·32·40·48·64px 단계만 사용 (본문 16, 보조 14).
    캔버스는 화면에 맞춰 줄어들기 때문에, 실제 화면에서 10px보다 작아지지 않도록 키운다. */
 let VIEW = 1;
-const measureView = () => { const w = cv.getBoundingClientRect().width; if (w) VIEW = w / W; };
+/* 선명도: 게임 좌표는 960×640 그대로 두고, 실제 그리는 픽셀 수만
+   화면 크기 × 기기 픽셀 비율(레티나 등)에 맞춰 늘린다 → 확대돼도 흐릿하지 않음 */
+let RES = 1;
+const measureView = () => {
+  const w = cv.getBoundingClientRect().width; if (!w) return;
+  VIEW = w / W;
+  const res = Math.min(4, Math.max(1, VIEW * (window.devicePixelRatio || 1)));
+  if (Math.abs(res - RES) > 0.01) { RES = res; cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); }
+};
 measureView(); addEventListener('resize', measureView);
 if (window.ResizeObserver) new ResizeObserver(measureView).observe(cv);
 const fs = n => Math.ceil(Math.max(n, 10 / VIEW));
@@ -162,8 +170,9 @@ function buildLevel(L){
 
 /* ---------- ground (pre-rendered) ---------- */
 function makeGround(){
-  const c = document.createElement('canvas'); c.width=W; c.height=H;
-  const g = c.getContext('2d');
+  const gr = Math.min(3, Math.max(2, Math.ceil(RES)));   // 배경도 고해상도로 미리 그림
+  const c = document.createElement('canvas'); c.width=W*gr; c.height=H*gr;
+  const g = c.getContext('2d'); g.scale(gr, gr);
   g.fillStyle='#5b8a3a'; g.fillRect(0,0,W,H);
   for (let i=0;i<900;i++){ g.fillStyle = R()<0.5?'#6b9c45':'#4f7a32'; g.fillRect(rr(0,W),rr(0,H),2,rr(3,6)); }
   g.fillStyle='#c9a56b'; g.fillRect(FL,FT,FR-FL,FB-FT);
@@ -675,7 +684,9 @@ function panel(title, lines, footer, opts={}){
 
 function render(){
   const g=G;
-  ctx.drawImage(g.ground,0,0);
+  ctx.setTransform(RES,0,0,RES,0,0);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(g.ground,0,0,W,H);
   drawExit();
   for (const c of g.cams) drawCone(c.x,c.y,c.ang,c.fov,c.range, c.spot?'255,30,30':'255,95,70', c.spot);
   for (const o of g.owners) drawCone(o.x,o.y,o.face,o.fov,o.range, o.spot?'255,80,40':'255,235,130', o.spot);
