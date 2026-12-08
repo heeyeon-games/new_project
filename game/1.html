@@ -9,7 +9,28 @@
 <style>
   html,body{margin:0;height:100%;background:#141a10;}
   body{display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  canvas{width:min(100vw,150vh);height:auto;display:block;outline:none;image-rendering:auto;}
+  canvas{width:min(100vw,150vh);height:auto;display:block;outline:none;image-rendering:auto;touch-action:none;}
+  /* 터치 컨트롤: 조이스틱 크기는 캔버스 양옆 빈 공간에 맞춤 */
+  #touch{--s:clamp(96px, calc((100vw - 150vh) / 2 - 20px), 140px);position:fixed;inset:0;pointer-events:none;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;}
+  #stick{position:absolute;left:max(12px, env(safe-area-inset-left));bottom:14px;width:var(--s);height:var(--s);border-radius:50%;
+    background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none;}
+  #knob{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(255,210,63,.85);box-shadow:0 3px 8px rgba(0,0,0,.4);}
+  #tbtns{position:absolute;right:max(12px, env(safe-area-inset-right));bottom:14px;display:flex;flex-direction:column;gap:12px;align-items:center;}
+  .tb{pointer-events:auto;touch-action:none;width:calc(var(--s) * .62);height:calc(var(--s) * .62);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#14173a;
+    background:rgba(255,210,63,.85);border:3px solid rgba(0,0,0,.25);box-shadow:0 3px 8px rgba(0,0,0,.4);}
+  #tbSneak{background:rgba(255,255,255,.7);}
+  .tb.on{transform:scale(.9);filter:brightness(1.25);}
+  .tb.small{position:absolute;right:max(12px, env(safe-area-inset-right));top:12px;width:44px;height:44px;font-size:18px;background:rgba(255,255,255,.6);}
+  #rotate{display:none;}
+  @media (orientation:portrait){
+    #rotate{display:flex;position:absolute;inset:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+      padding:24px;text-align:center;color:#fff;font-size:20px;font-weight:700;line-height:1.5;background:rgba(10,14,8,.94);pointer-events:auto;}
+    #rotate b{font-size:56px;}
+    #rotate button{font:inherit;font-size:16px;padding:10px 20px;border:0;border-radius:12px;background:#ffd23f;color:#14173a;}
+    #touch.skipRotate #rotate{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -45,6 +66,7 @@ const S = { mode:'title', level:1, lives:3, score:0, levelStartScore:0, best:loa
 let G = null;
 let seedBase = (Math.random()*1e9)|0;
 const keys = {};
+const TOUCH = matchMedia('(pointer: coarse)').matches;
 
 /* ---------- level generation ---------- */
 function freePoint(minD, r){
@@ -235,6 +257,47 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code]=false; });
 addEventListener('blur', () => { for (const k in keys) keys[k]=false; if (S.mode==='play') S.mode='pause'; });
 cv.addEventListener('mousedown', () => { cv.focus(); if (S.mode!=='play' && S.mode!=='ready' && S.mode!=='pause') onAction(); else if (S.mode==='pause') S.mode='play'; });
+
+/* ---------- 터치 컨트롤 (휴대폰·태블릿) ---------- */
+if (TOUCH) {
+  const ui = document.createElement('div');
+  ui.id = 'touch';
+  ui.innerHTML = '<div id="stick"><div id="knob"></div></div>'
+    + '<div id="tbtns"><div class="tb" id="tbSkill">둔갑</div><div class="tb" id="tbSneak">살금</div></div>'
+    + '<div class="tb small" id="tbPause">⏸</div>'
+    + '<div id="rotate"><b>📱↻</b>휴대폰을 가로로 돌려주세요<br>화면이 훨씬 커져요!<button id="skipRotate">그냥 세로로 할래요</button></div>';
+  document.body.appendChild(ui);
+  document.getElementById('skipRotate').addEventListener('click', () => ui.classList.add('skipRotate'));
+  const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+  const DIRS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+  let sid = null;
+  function setDirs(dx, dy){
+    const len = Math.hypot(dx, dy), r = stick.clientWidth / 2;
+    const k = len > r ? r / len : 1;
+    knob.style.transform = `translate(${dx*k}px,${dy*k}px)`;
+    const on = len > r * 0.25;
+    keys.ArrowLeft  = on && dx < -len * 0.38;
+    keys.ArrowRight = on && dx >  len * 0.38;
+    keys.ArrowUp    = on && dy < -len * 0.38;
+    keys.ArrowDown  = on && dy >  len * 0.38;
+  }
+  function stickPos(e){ const b = stick.getBoundingClientRect(); setDirs(e.clientX - b.left - b.width/2, e.clientY - b.top - b.height/2); }
+  stick.addEventListener('pointerdown', e => { e.preventDefault(); sid = e.pointerId; stick.setPointerCapture(sid); stickPos(e); if (S.mode==='pause') S.mode='play'; });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === sid) stickPos(e); });
+  const stickEnd = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; for (const d of DIRS) keys[d] = false; };
+  stick.addEventListener('pointerup', stickEnd);
+  stick.addEventListener('pointercancel', stickEnd);
+
+  const hold = (el, down, up) => {
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); down(); });
+    const end = () => { el.classList.remove('on'); if (up) up(); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  };
+  hold(document.getElementById('tbSkill'), () => { if (S.mode==='play') useSkill(); else if (S.mode==='pause') S.mode='play'; else onAction(); });
+  hold(document.getElementById('tbSneak'), () => { keys.ShiftLeft = true; }, () => { keys.ShiftLeft = false; });
+  hold(document.getElementById('tbPause'), () => { if (S.mode==='play') S.mode='pause'; else if (S.mode==='pause') S.mode='play'; });
+  ui.addEventListener('contextmenu', e => e.preventDefault());
+}
 
 /* ---------- update ---------- */
 function update(dt){
@@ -542,7 +605,7 @@ function drawHUD(){
   ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.font=`bold 12px ${FONT}`;
   ctx.fillText(`${Math.round(G.meter)}%`, bx+bw/2, HUD/2+1);
   // 스킬 표시 (아래 풀밭 줄)
-  const dg=G.dog, txt = dg.disguise>0 ? `닭 둔갑 중 · ${dg.disguise.toFixed(1)}초 남음` : dg.skillUsed ? 'Space 닭 둔갑 · 이번 판 사용함' : 'Space 닭 둔갑 · 사용 가능!';
+  const dg=G.dog, txt = dg.disguise>0 ? `닭 둔갑 중 · ${dg.disguise.toFixed(1)}초 남음` : dg.skillUsed ? (TOUCH?'':'Space ')+'닭 둔갑 · 이번 판 사용함' : (TOUCH?'':'Space ')+'닭 둔갑 · 사용 가능!';
   ctx.font=`bold 13px ${FONT}`; const tw=ctx.measureText(txt).width+28;
   ctx.fillStyle = dg.disguise>0 ? 'rgba(120,90,10,0.9)' : dg.skillUsed ? 'rgba(0,0,0,0.55)' : 'rgba(30,70,20,0.9)';
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W/2-tw/2,H-23,tw,20,10) : ctx.rect(W/2-tw/2,H-23,tw,20); ctx.fill();
@@ -612,16 +675,16 @@ function render(){
     panel('닭 쫓던 개', [
       '주인 몰래 닭을 모두 잡고, 개구멍으로 탈출하라!',
       '',
-      '· 방향키 / WASD : 이동',
-      '· Shift 누르고 있기 : 살금살금 (느리지만 덜 들키고, 닭이 덜 놀람)',
-      '· Space : 닭으로 둔갑! 6초 동안 닭이 도망가지 않음 (한 판에 1번)',
+      TOUCH ? '· 왼쪽 조이스틱 : 이동' : '· 방향키 / WASD : 이동',
+      TOUCH ? '· 살금 버튼 누르고 있기 : 살금살금 (느리지만 덜 들키고, 닭이 덜 놀람)' : '· Shift 누르고 있기 : 살금살금 (느리지만 덜 들키고, 닭이 덜 놀람)',
+      TOUCH ? '· 둔갑 버튼 : 닭으로 둔갑! 6초 동안 닭이 도망가지 않음 (한 판에 1번)' : '· Space : 닭으로 둔갑! 6초 동안 닭이 도망가지 않음 (한 판에 1번)',
       '· 빨간 부채꼴 = CCTV 시야. 안에 있으면 경계도가 오른다',
       '· 경계도 100% → 주인에게 들킴! (목숨 3개)',
       '· 짚더미·여물통·닭장 뒤로 숨으면 시야가 가려진다',
       '· 4단계부터 주인이 손전등을 들고 순찰한다',
-      '· P : 일시정지',
+      TOUCH ? '· ⏸ 버튼 : 일시정지' : '· P : 일시정지',
       S.best.level>0 ? `최고 기록: ${S.best.level}단계 · ${S.best.score}점` : '',
-    ], 'Enter 또는 클릭으로 시작', { w:640, left:true, titleSize:52 });
+    ], TOUCH ? '화면을 터치해서 시작' : 'Enter 또는 클릭으로 시작', { w:640, left:true, titleSize:52 });
   } else if (S.mode==='ready'){
     const L=g.L;
     const msg = L===1 ? 'CCTV를 피해서 닭을 잡아라!'
@@ -635,16 +698,16 @@ function render(){
     ctx.fillText(`${msg}   (CCTV ${g.cams.length}대 · 닭 ${g.need}마리${g.owners.length?` · 주인 ${g.owners.length}명`:''})`, W/2, H/2+28);
     ctx.restore();
   } else if (S.mode==='pause'){
-    panel('일시정지', ['잠깐 숨 고르는 중...'], 'P 또는 클릭으로 계속', {w:420});
+    panel('일시정지', ['잠깐 숨 고르는 중...'], (TOUCH?'터치해서 계속':'P 또는 클릭으로 계속'), {w:420});
   } else if (S.mode==='caught'){
-    panel('멍! 들켰다!', ['주인: "이 녀석! 또 닭장에 들어왔구나!"', `남은 목숨 ${S.lives}개`], 'Enter 또는 클릭으로 다시 도전',
+    panel('멍! 들켰다!', ['주인: "이 녀석! 또 닭장에 들어왔구나!"', `남은 목숨 ${S.lives}개`], (TOUCH?'터치해서 다시 도전':'Enter 또는 클릭으로 다시 도전'),
       {border:'#ff5a5a', titleCol:'#ff8a80', w:520, bg:'rgba(40,0,0,0.55)'});
   } else if (S.mode==='clear'){
     panel(`${g.L}단계 성공!`, [`닭 ${g.need}마리를 물고 무사히 탈출했다`, `시간 보너스 +${S.lastBonus}   단계 보너스 +${150*g.L}`, `현재 점수 ${S.score}`],
-      'Enter 또는 클릭으로 다음 단계', {border:'#7dff8a', titleCol:'#9dffa8', w:520});
+      (TOUCH?'터치해서 다음 단계':'Enter 또는 클릭으로 다음 단계'), {border:'#7dff8a', titleCol:'#9dffa8', w:520});
   } else if (S.mode==='over'){
     panel('게임 오버', [`닭 쫓던 개, 지붕만 쳐다본다...`, `도달 단계 ${S.level} · 최종 점수 ${S.score}`, `최고 기록 ${S.best.level}단계 · ${S.best.score}점`],
-      'Enter 또는 클릭으로 처음부터', {border:'#ff5a5a', titleCol:'#ff8a80', w:520, bg:'rgba(30,0,0,0.6)'});
+      (TOUCH?'터치해서 처음부터':'Enter 또는 클릭으로 처음부터'), {border:'#ff5a5a', titleCol:'#ff8a80', w:520, bg:'rgba(30,0,0,0.6)'});
   }
 }
 

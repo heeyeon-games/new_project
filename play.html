@@ -39,30 +39,36 @@
         }
         iframe { width: 100%; height: 100%; border: 0; display: block; }
         .missing { margin: auto; text-align: center; font-size: 20px; }
-        @media (max-width: 600px) {
-            header { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
-            header h1 { order: -1; flex-basis: 100%; text-align: center; }
-            .btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 14px; }
-            main { padding: 6px; }
-            .frame { border-width: 3px; border-radius: 8px; }
+        .mini { display: none; }
+        /* 휴대폰: 위쪽 바는 한 줄로 얇게, 버튼은 아이콘만, 게임 테두리 없이 화면 가득 */
+        @media (max-width: 600px), (max-height: 500px) {
+            header { padding: 6px 8px; gap: 8px; border-bottom-width: 2px; }
+            header h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .btn { padding: 6px 12px; font-size: 16px; box-shadow: 0 2px 0 #070d3a; }
+            .btn .label { display: none; }
+            main { padding: 0; }
+            .frame { border: 0; border-radius: 0; box-shadow: none; }
         }
-        /* 가로로 눕힌 폰: 화면 높이가 낮으니 위쪽 바를 얇게 */
-        @media (max-height: 500px) {
-            header { padding: 4px 10px; border-bottom-width: 2px; flex-wrap: nowrap; }
-            header h1 { order: 0; flex-basis: auto; font-size: 16px; text-align: left; }
-            .btn { flex: none; padding: 5px 10px; font-size: 13px; box-shadow: 0 2px 0 #070d3a; }
-            main { padding: 4px; }
+        /* 닭 쫓던 개를 휴대폰 가로로 할 때: 위쪽 바를 없애고 작은 메인 버튼만 띄움 */
+        @media (orientation: landscape) and (max-height: 600px) {
+            body.touch.g1 header { display: none; }
+            body.touch.g1 .mini {
+                display: block; position: fixed; z-index: 5;
+                top: 10px; left: max(10px, env(safe-area-inset-left));
+                padding: 6px 12px; font-size: 16px; opacity: .85;
+            }
         }
     </style>
 </head>
 
 <body>
     <header>
-        <a class="btn" href="index.html">← 메인으로</a>
+        <a class="btn" href="index.html">←<span class="label"> 메인으로</span></a>
         <h1 id="title">게임</h1>
-        <button class="btn" id="restart">↻ 다시 하기</button>
-        <button class="btn" id="full">⛶ 전체화면</button>
+        <button class="btn" id="restart">↻<span class="label"> 다시 하기</span></button>
+        <button class="btn" id="full">⛶<span class="label"> 전체화면</span></button>
     </header>
+    <a class="btn mini" href="index.html">← 메인</a>
     <main>
         <div class="frame" id="frame"></div>
     </main>
@@ -71,7 +77,10 @@
             '1': { title: '🐕 닭 쫓던 개', src: 'game/1.html' },
             '2': { title: '📺 가족 오락관', src: 'game/2.html' }
         };
-        const game = GAMES[new URLSearchParams(location.search).get('g')];
+        const gid = new URLSearchParams(location.search).get('g');
+        const game = GAMES[gid];
+        if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+        if (game) document.body.classList.add('g' + gid);
         const frame = document.getElementById('frame');
 
         if (!game) {
