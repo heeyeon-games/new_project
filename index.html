@@ -72,7 +72,9 @@
             font-weight: 900;
             background: #fff;
             color: #14173a;
-            box-shadow: 0 8px 0 #0d175a;
+            /* 기본: 떠 있는 상태 → 호버하면 살짝 내려앉고, 누르면 쑥 눌림 */
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0 #0d175a;
             transition: transform .1s, box-shadow .1s;
         }
 
@@ -94,8 +96,8 @@
         }
 
         .games a:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 11px 0 #0d175a;
+            transform: translateY(0);
+            box-shadow: 0 8px 0 #0d175a;
         }
 
         .games a:active {
